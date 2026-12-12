@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <title>Lista de espera</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="layout">
+      <header class="page-header">
+        <p class="eyebrow">GESTIÓN DE TURNOS</p>
+        <h1>Lista de espera</h1>
+        <p class="intro">Registra a cada persona y consulta su posición en la cola.</p>
+      </header>
+
+      <section class="content-grid" aria-label="Gestión de la cola de espera">
+        <section class="card form-card" aria-labelledby="form-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">NUEVO REGISTRO</p>
+              <h2 id="form-title">Añadir a la cola</h2>
+            </div>
+            <span class="heading-icon" aria-hidden="true">+</span>
+          </div>
+
+          <form id="entry-form">
+            <label for="dni">DNI</label>
+            <input id="dni" name="dni" type="text" autocomplete="off" placeholder="12345678Z" maxlength="9" required aria-describedby="dni-help">
+            <p class="field-help" id="dni-help">8 números y una letra. Se comprobará que sea válido.</p>
+
+            <label for="first-name">Nombre</label>
+            <input id="first-name" name="firstName" type="text" autocomplete="given-name" placeholder="Nombre completo" maxlength="100" required>
+
+            <label for="last-name">Apellidos</label>
+            <input id="last-name" name="lastName" type="text" autocomplete="family-name" placeholder="Todos los apellidos" maxlength="150" required>
+
+            <p class="form-message" id="form-message" role="alert" aria-live="polite"></p>
+            <button class="primary-button" type="submit">Añadir a la lista <span aria-hidden="true">→</span></button>
+          </form>
+
+          <p class="privacy-note"><span aria-hidden="true">⌑</span> Los datos se guardan solo en este navegador.</p>
+        </section>
+
+        <section class="card queue-card" aria-labelledby="queue-title">
+          <div class="section-heading queue-heading">
+            <div>
+              <p class="eyebrow">EN ORDEN DE LLEGADA</p>
+              <h2 id="queue-title">Personas en espera</h2>
+            </div>
+            <span class="count-badge" id="queue-count" aria-label="Personas en la cola">0</span>
+          </div>
+
+          <div id="queue-list" class="queue-list" aria-live="polite"></div>
+          <div id="empty-state" class="empty-state">
+            <span class="empty-icon" aria-hidden="true">☷</span>
+            <h3>La lista está vacía</h3>
+            <p>Los nuevos registros aparecerán aquí en orden de llegada.</p>
+          </div>
+        </section>
+      </section>
+
+      <footer class="page-footer">
+        <span>Lista de espera</span>
+        <span>Los registros permanecen en este dispositivo.</span>
+      </footer>
+    </main>
+  </body>
+</html>
