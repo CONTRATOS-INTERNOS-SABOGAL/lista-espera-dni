@@ -11,7 +11,12 @@ const queueList = document.querySelector("#queue-list");
 const queueCount = document.querySelector("#queue-count");
 const emptyState = document.querySelector("#empty-state");
 
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let supabase = null;
+if (window.supabase) {
+  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+} else {
+  showMessage("No se pudo cargar la conexión con Supabase.");
+}
 let entries = [];
 
 function isValidDni(value) {
@@ -70,6 +75,8 @@ async function removeEntry(id) {
 }
 
 async function loadEntries() {
+  if (!supabase) return;
+
   const { data, error } = await supabase
     .from(SUPABASE_TABLE)
     .select("id,dni,first_name,last_name,created_at")
@@ -78,7 +85,8 @@ async function loadEntries() {
   if (error) {
     entries = [];
     renderQueue();
-    showMessage("No se pudo conectar con la lista compartida.");
+    showMessage(`No se pudo conectar: ${error.message}`);
+    console.error("Supabase load error:", error);
     return;
   }
 
@@ -94,6 +102,11 @@ dniInput.addEventListener("input", () => {
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   showMessage("");
+
+  if (!supabase) {
+    showMessage("No se pudo cargar la conexión con Supabase.");
+    return;
+  }
 
   const dni = dniInput.value.trim();
   const firstName = firstNameInput.value.trim().replace(/\s+/g, " ");
@@ -125,7 +138,8 @@ form.addEventListener("submit", async (event) => {
     });
 
   if (error) {
-    showMessage("No se pudo guardar el registro. Comprueba la configuración de Supabase.");
+    showMessage(`No se pudo guardar: ${error.message}`);
+    console.error("Supabase insert error:", error);
     return;
   }
 
@@ -136,11 +150,13 @@ form.addEventListener("submit", async (event) => {
 
 loadEntries();
 
-supabase
-  .channel("lista-espera")
-  .on(
-    "postgres_changes",
-    { event: "*", schema: "public", table: SUPABASE_TABLE },
-    loadEntries,
-  )
-  .subscribe();
+if (supabase) {
+  supabase
+    .channel("lista-espera")
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: SUPABASE_TABLE },
+      loadEntries,
+    )
+    .subscribe();
+}
