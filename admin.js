@@ -171,6 +171,7 @@ if (!supabase) {
   showMessage(loginMessage, "No se pudo cargar la conexión con Supabase.");
   loginButton.disabled = true;
 } else {
+  showMessage(loginMessage, "Formulario listo. Escribe el correo y la contraseña para iniciar sesión.");
   supabase.auth.getSession()
     .then(({ data, error }) => {
       if (error) {
