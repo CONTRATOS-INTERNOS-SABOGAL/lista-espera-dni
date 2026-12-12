@@ -13,29 +13,27 @@ La aplicación maneja datos personales: úsala solo en un dispositivo de confian
 En el SQL Editor del proyecto, crea las columnas y permisos con:
 
 ```sql
-alter table "public"."antonioduenasvalcarcel98-lab's Project"
-  add column if not exists dni text,
-  add column if not exists first_name text,
-  add column if not exists last_name text;
+create table if not exists public.waiting_list (
+  id uuid primary key default gen_random_uuid(),
+  dni text unique not null,
+  first_name text not null,
+  last_name text not null,
+  created_at timestamptz not null default now()
+);
 
-alter table "public"."antonioduenasvalcarcel98-lab's Project"
-  add constraint unique_waiting_dni unique (dni);
-
-alter table "public"."antonioduenasvalcarcel98-lab's Project" enable row level security;
+alter table public.waiting_list enable row level security;
 
 grant usage on schema public to anon;
-grant select, insert, delete on "public"."antonioduenasvalcarcel98-lab's Project" to anon;
-alter publication supabase_realtime add table "public"."antonioduenasvalcarcel98-lab's Project";
+grant select, insert, delete on public.waiting_list to anon;
 
 create policy "Public read waiting list"
-on "public"."antonioduenasvalcarcel98-lab's Project"
-for select to anon using (true);
+on public.waiting_list for select to anon using (true);
 
 create policy "Public insert waiting list"
-on "public"."antonioduenasvalcarcel98-lab's Project"
-for insert to anon with check (true);
+on public.waiting_list for insert to anon with check (true);
 
 create policy "Public delete waiting list"
-on "public"."antonioduenasvalcarcel98-lab's Project"
-for delete to anon using (true);
+on public.waiting_list for delete to anon using (true);
+
+alter publication supabase_realtime add table public.waiting_list;
 ```

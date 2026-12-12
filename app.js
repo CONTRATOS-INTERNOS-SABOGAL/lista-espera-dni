@@ -1,6 +1,6 @@
 const SUPABASE_URL = "https://txzmaxeqmgoqsyrmkemj.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_p9jqWRx8YzGJYl0ORsdiaQ_WRQlhLIV";
-const SUPABASE_TABLE = "antonioduenasvalcarcel98-lab's Project";
+const SUPABASE_TABLE = "waiting_list";
 
 const form = document.querySelector("#entry-form");
 const dniInput = document.querySelector("#dni");
