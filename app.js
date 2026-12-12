@@ -1,4 +1,7 @@
-const STORAGE_KEY = "lista-espera-registros";
+const SUPABASE_URL = "https://txzmaxeqmgoqsyrmkemj.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_p9jqWRx8YzGJYl0ORsdiaQ_WRQlhLIV";
+const SUPABASE_TABLE = "antonioduenasvalcarcel98-lab's Project";
+
 const form = document.querySelector("#entry-form");
 const dniInput = document.querySelector("#dni");
 const firstNameInput = document.querySelector("#first-name");
@@ -8,31 +11,8 @@ const queueList = document.querySelector("#queue-list");
 const queueCount = document.querySelector("#queue-count");
 const emptyState = document.querySelector("#empty-state");
 
-let entries;
-
-function loadEntries() {
-  const savedEntries = localStorage.getItem(STORAGE_KEY);
-  if (!savedEntries) return [];
-
-  const parsedEntries = JSON.parse(savedEntries);
-  if (!Array.isArray(parsedEntries) || !parsedEntries.every(isValidEntry)) {
-    throw new Error("Los datos guardados no tienen el formato esperado.");
-  }
-  return parsedEntries;
-}
-
-function isValidEntry(entry) {
-  return entry
-    && typeof entry.id === "string"
-    && typeof entry.dni === "string"
-    && typeof entry.firstName === "string"
-    && typeof entry.lastName === "string"
-    && typeof entry.createdAt === "string";
-}
-
-function saveEntries() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-}
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let entries = [];
 
 function isValidDni(value) {
   return /^\d{8}$/.test(value);
@@ -54,7 +34,7 @@ function createEntryElement(entry, index) {
   const details = document.createElement("div");
   const name = document.createElement("p");
   name.className = "person-name";
-  name.textContent = `${entry.firstName} ${entry.lastName}`;
+  name.textContent = `${entry.first_name} ${entry.last_name}`;
 
   const dni = document.createElement("p");
   dni.className = "person-dni";
@@ -65,7 +45,7 @@ function createEntryElement(entry, index) {
   remove.className = "remove-button";
   remove.type = "button";
   remove.textContent = "Eliminar";
-  remove.setAttribute("aria-label", `Eliminar a ${entry.firstName} ${entry.lastName}`);
+  remove.setAttribute("aria-label", `Eliminar a ${entry.first_name} ${entry.last_name}`);
   remove.addEventListener("click", () => removeEntry(entry.id));
 
   row.append(position, details, remove);
@@ -78,26 +58,44 @@ function renderQueue() {
   emptyState.hidden = entries.length > 0;
 }
 
-function removeEntry(id) {
-  const updatedEntries = entries.filter((entry) => entry.id !== id);
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedEntries));
-    entries = updatedEntries;
-    renderQueue();
-  } catch {
-    showMessage("No se pudo actualizar la lista en este navegador.");
+async function removeEntry(id) {
+  const { error } = await supabase
+    .from(SUPABASE_TABLE)
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    showMessage("No se pudo eliminar el registro.");
   }
+}
+
+async function loadEntries() {
+  const { data, error } = await supabase
+    .from(SUPABASE_TABLE)
+    .select("id,dni,first_name,last_name,created_at")
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    entries = [];
+    renderQueue();
+    showMessage("No se pudo conectar con la lista compartida.");
+    return;
+  }
+
+  entries = data || [];
+  renderQueue();
+  showMessage("");
 }
 
 dniInput.addEventListener("input", () => {
   dniInput.value = dniInput.value.replace(/\D/g, "").slice(0, 8);
 });
 
-form.addEventListener("submit", (event) => {
+form.addEventListener("submit", async (event) => {
   event.preventDefault();
   showMessage("");
 
-  const dni = dniInput.value.trim().toUpperCase();
+  const dni = dniInput.value.trim();
   const firstName = firstNameInput.value.trim().replace(/\s+/g, " ");
   const lastName = lastNameInput.value.trim().replace(/\s+/g, " ");
 
@@ -118,32 +116,31 @@ form.addEventListener("submit", (event) => {
     return;
   }
 
-  const entry = {
-    id: crypto.randomUUID(),
-    dni,
-    firstName,
-    lastName,
-    createdAt: new Date().toISOString(),
-  };
-  const updatedEntries = [...entries, entry];
+  const { error } = await supabase
+    .from(SUPABASE_TABLE)
+    .insert({
+      dni,
+      first_name: firstName,
+      last_name: lastName,
+    });
 
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedEntries));
-    entries = updatedEntries;
-    renderQueue();
-    form.reset();
-    dniInput.focus();
-    showMessage("La persona se ha añadido a la cola.", true);
-  } catch {
-    showMessage("No se pudo guardar el registro en este navegador.");
+  if (error) {
+    showMessage("No se pudo guardar el registro. Comprueba la configuración de Supabase.");
+    return;
   }
+
+  form.reset();
+  dniInput.focus();
+  showMessage("La persona se ha añadido a la cola.", true);
 });
 
-try {
-  entries = loadEntries();
-  renderQueue();
-} catch {
-  entries = [];
-  renderQueue();
-  showMessage("No se pudieron leer los datos guardados. Revisa el almacenamiento del navegador.");
-}
+loadEntries();
+
+supabase
+  .channel("lista-espera")
+  .on(
+    "postgres_changes",
+    { event: "*", schema: "public", table: SUPABASE_TABLE },
+    loadEntries,
+  )
+  .subscribe();
