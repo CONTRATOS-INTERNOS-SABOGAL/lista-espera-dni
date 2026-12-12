@@ -24,6 +24,12 @@ function showPanel(isAuthenticated) {
   adminPanel.hidden = !isAuthenticated;
 }
 
+loginButton.addEventListener("click", () => {
+  if (!loginForm.checkValidity()) {
+    showMessage(loginMessage, "Escribe un correo válido y la contraseña para continuar.");
+  }
+});
+
 function renderEntries() {
   adminList.replaceChildren(...entries.map((entry, index) => {
     const row = document.createElement("article");
