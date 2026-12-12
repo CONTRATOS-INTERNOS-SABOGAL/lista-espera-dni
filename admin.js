@@ -8,6 +8,7 @@ const adminList = document.querySelector("#admin-list");
 const adminCount = document.querySelector("#admin-count");
 const adminEmpty = document.querySelector("#admin-empty");
 const signOutButton = document.querySelector("#sign-out");
+const loginButton = document.querySelector("#login-button");
 
 const supabase = window.supabase?.createClient(supabaseUrl, supabaseKey);
 let entries = [];
@@ -56,37 +57,46 @@ function renderEntries() {
 }
 
 async function loadEntries() {
-  const { data: isAdmin, error: authorizationError } = await supabase.rpc("is_waiting_list_admin");
-  if (authorizationError || !isAdmin) {
+  try {
+    showMessage(adminMessage, "Cargando la lista…");
+    const { data: isAdmin, error: authorizationError } = await supabase.rpc("is_waiting_list_admin");
+    if (authorizationError || !isAdmin) {
+      showPanel(false);
+      showMessage(loginMessage, authorizationError
+        ? `No se pudo verificar el acceso: ${authorizationError.message}`
+        : "Esta cuenta no está autorizada como administradora.");
+      await supabase.auth.signOut();
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from(table)
+      .select("id,dni,first_name,last_name,created_at")
+      .order("created_at", { ascending: true });
+
+    if (error) {
+      showPanel(false);
+      showMessage(loginMessage, `No se pudo cargar la lista: ${error.message}`);
+      await supabase.auth.signOut();
+      console.error("Admin list access denied:", error);
+      return;
+    }
+
+    entries = data || [];
+    renderEntries();
+    showPanel(true);
+    showMessage(adminMessage, "");
+
+    if (!adminChannel) {
+      adminChannel = supabase
+        .channel("admin-lista-espera")
+        .on("postgres_changes", { event: "*", schema: "public", table }, loadEntries)
+        .subscribe();
+    }
+  } catch (error) {
     showPanel(false);
-    showMessage(loginMessage, "Esta cuenta no está autorizada como administradora.");
-    await supabase.auth.signOut();
-    return;
-  }
-
-  const { data, error } = await supabase
-    .from(table)
-    .select("id,dni,first_name,last_name,created_at")
-    .order("created_at", { ascending: true });
-
-  if (error) {
-    showPanel(false);
-    showMessage(loginMessage, "La cuenta no tiene permisos de administración. Autoriza su usuario en Supabase.");
-    await supabase.auth.signOut();
-    console.error("Admin list access denied:", error);
-    return;
-  }
-
-  entries = data || [];
-  renderEntries();
-  showPanel(true);
-  showMessage(adminMessage, "");
-
-  if (!adminChannel) {
-    adminChannel = supabase
-      .channel("admin-lista-espera")
-      .on("postgres_changes", { event: "*", schema: "public", table }, loadEntries)
-      .subscribe();
+    showMessage(loginMessage, `No se pudo cargar el panel: ${error.message || "error de conexión"}`);
+    console.error("Admin panel error:", error);
   }
 }
 
@@ -108,22 +118,30 @@ async function removeEntry(id) {
 
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  showMessage(loginMessage, "");
   if (!supabase) {
     showMessage(loginMessage, "No se pudo cargar la conexión con Supabase.");
     return;
   }
 
-  const email = loginForm.elements.email.value.trim();
-  const password = loginForm.elements.password.value;
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  loginButton.disabled = true;
+  showMessage(loginMessage, "Iniciando sesión…");
+  try {
+    const email = loginForm.elements.email.value.trim();
+    const password = loginForm.elements.password.value;
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
 
-  if (error) {
-    showMessage(loginMessage, "No se pudo iniciar sesión. Revisa el correo y la contraseña.");
-    return;
+    if (error) {
+      showMessage(loginMessage, `No se pudo iniciar sesión: ${error.message}`);
+      return;
+    }
+
+    await loadEntries();
+  } catch (error) {
+    showMessage(loginMessage, `Error de conexión: ${error.message || "comprueba tu conexión e inténtalo de nuevo"}`);
+    console.error("Admin sign-in error:", error);
+  } finally {
+    loginButton.disabled = false;
   }
-
-  await loadEntries();
 });
 
 signOutButton.addEventListener("click", async () => {
@@ -145,13 +163,18 @@ signOutButton.addEventListener("click", async () => {
 
 if (!supabase) {
   showMessage(loginMessage, "No se pudo cargar la conexión con Supabase.");
-  loginForm.querySelector("button").disabled = true;
+  loginButton.disabled = true;
 } else {
-  supabase.auth.getSession().then(({ data, error }) => {
-    if (error) {
-      showMessage(loginMessage, "No se pudo comprobar la sesión.");
-      return;
-    }
-    if (data.session) loadEntries();
-  });
+  supabase.auth.getSession()
+    .then(({ data, error }) => {
+      if (error) {
+        showMessage(loginMessage, `No se pudo comprobar la sesión: ${error.message}`);
+        return;
+      }
+      if (data.session) loadEntries();
+    })
+    .catch((error) => {
+      showMessage(loginMessage, `Error de conexión: ${error.message || "no se pudo comprobar la sesión"}`);
+      console.error("Admin session error:", error);
+    });
 }
