@@ -29,8 +29,8 @@
 
           <form id="entry-form">
             <label for="dni">DNI</label>
-            <input id="dni" name="dni" type="text" autocomplete="off" placeholder="12345678Z" maxlength="9" required aria-describedby="dni-help">
-            <p class="field-help" id="dni-help">8 números y una letra. Se comprobará que sea válido.</p>
+            <input id="dni" name="dni" type="text" inputmode="numeric" pattern="[0-9]{8}" autocomplete="off" placeholder="12345678" maxlength="8" required aria-describedby="dni-help">
+            <p class="field-help" id="dni-help">Introduce exactamente 8 números.</p>
 
             <label for="first-name">Nombre</label>
             <input id="first-name" name="firstName" type="text" autocomplete="given-name" placeholder="Nombre completo" maxlength="100" required>

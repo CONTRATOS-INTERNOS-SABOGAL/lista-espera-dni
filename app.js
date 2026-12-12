@@ -1,6 +1,4 @@
 const STORAGE_KEY = "lista-espera-registros";
-const DNI_LETTERS = "TRWAGMYFPDXBNJZSQVHLCKE";
-
 const form = document.querySelector("#entry-form");
 const dniInput = document.querySelector("#dni");
 const firstNameInput = document.querySelector("#first-name");
@@ -37,8 +35,7 @@ function saveEntries() {
 }
 
 function isValidDni(value) {
-  const match = value.match(/^(\d{8})([A-Z])$/);
-  return Boolean(match && DNI_LETTERS[Number(match[1]) % 23] === match[2]);
+  return /^\d{8}$/.test(value);
 }
 
 function showMessage(text, isSuccess = false) {
@@ -92,6 +89,10 @@ function removeEntry(id) {
   }
 }
 
+dniInput.addEventListener("input", () => {
+  dniInput.value = dniInput.value.replace(/\D/g, "").slice(0, 8);
+});
+
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   showMessage("");
@@ -101,7 +102,7 @@ form.addEventListener("submit", (event) => {
   const lastName = lastNameInput.value.trim().replace(/\s+/g, " ");
 
   if (!isValidDni(dni)) {
-    showMessage("Introduce un DNI válido con 8 números y la letra correcta.");
+    showMessage("Introduce exactamente 8 números.");
     dniInput.focus();
     return;
   }
