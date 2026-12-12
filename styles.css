@@ -31,6 +31,10 @@ input {
   font: inherit;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .layout {
   width: min(1120px, calc(100% - 48px));
   margin: 0 auto;
@@ -214,8 +218,50 @@ input:focus {
   background: var(--green-dark);
 }
 
+.primary-button:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+
+.secondary-button {
+  min-height: 38px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: .82rem;
+  font-weight: 700;
+}
+
+.admin-card {
+  width: min(100%, 720px);
+  margin: 0 auto;
+  padding: 28px;
+}
+
+.admin-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.text-link {
+  color: var(--green);
+  font-size: .82rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.text-link:hover {
+  text-decoration: underline;
+}
+
 .primary-button:focus-visible,
-.remove-button:focus-visible {
+.remove-button:focus-visible,
+.secondary-button:focus-visible,
+.text-link:focus-visible {
   outline: 3px solid #91b79a;
   outline-offset: 3px;
 }
@@ -248,6 +294,10 @@ input:focus {
   gap: 14px;
   min-height: 76px;
   border-top: 1px solid var(--line);
+}
+
+.public-entry {
+  grid-template-columns: 39px minmax(0, 1fr);
 }
 
 .position {

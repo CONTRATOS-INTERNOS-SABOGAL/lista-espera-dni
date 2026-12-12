@@ -7,6 +7,7 @@
     <title>Lista de espera</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
+    <script src="config.js"></script>
     <script src="supabase.js"></script>
     <script src="app.js" defer></script>
   </head>
@@ -15,7 +16,7 @@
       <header class="page-header">
         <p class="eyebrow">GESTIÓN DE TURNOS</p>
         <h1>Lista de espera</h1>
-        <p class="intro">Registra a cada persona y consulta su posición en la cola.</p>
+        <p class="intro">Regístrate y consulta la cola de espera.</p>
       </header>
 
       <section class="content-grid" aria-label="Gestión de la cola de espera">
@@ -43,14 +44,14 @@
             <button class="primary-button" type="submit">Añadir a la lista <span aria-hidden="true">→</span></button>
           </form>
 
-          <p class="privacy-note"><span aria-hidden="true">⌑</span> Los datos se guardan solo en este navegador.</p>
+          <p class="privacy-note"><span aria-hidden="true">⌑</span> La cola es visible públicamente, pero el DNI solo lo ve el administrador.</p>
         </section>
 
         <section class="card queue-card" aria-labelledby="queue-title">
           <div class="section-heading queue-heading">
             <div>
               <p class="eyebrow">EN ORDEN DE LLEGADA</p>
-              <h2 id="queue-title">Personas en espera</h2>
+              <h2 id="queue-title">Cola de espera</h2>
             </div>
             <span class="count-badge" id="queue-count" aria-label="Personas en la cola">0</span>
           </div>
@@ -66,7 +67,7 @@
 
       <footer class="page-footer">
         <span>Lista de espera</span>
-        <span>Los registros permanecen en este dispositivo.</span>
+        <a class="text-link" href="admin.html">Acceso de administración</a>
       </footer>
     </main>
   </body>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <title>Administración · Lista de espera</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script src="config.js"></script>
+    <script src="supabase.js"></script>
+    <script src="admin.js" defer></script>
+  </head>
+  <body>
+    <main class="layout">
+      <header class="page-header">
+        <p class="eyebrow">GESTIÓN PRIVADA</p>
+        <h1>Administración</h1>
+        <p class="intro">Consulta y gestiona todos los datos de la lista de espera.</p>
+      </header>
+
+      <section id="login-card" class="card admin-card" aria-labelledby="login-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">ACCESO RESTRINGIDO</p>
+            <h2 id="login-title">Iniciar sesión</h2>
+          </div>
+        </div>
+        <form id="login-form">
+          <label for="email">Correo electrónico</label>
+          <input id="email" name="email" type="email" autocomplete="username" required>
+          <label for="password">Contraseña</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <p class="form-message" id="login-message" role="alert" aria-live="polite"></p>
+          <button class="primary-button" type="submit">Entrar</button>
+        </form>
+      </section>
+
+      <section id="admin-panel" class="card queue-card admin-card" aria-labelledby="admin-queue-title" hidden>
+        <div class="section-heading queue-heading">
+          <div>
+            <p class="eyebrow">PANEL COMPLETO</p>
+            <h2 id="admin-queue-title">Personas en espera</h2>
+          </div>
+          <div class="admin-header-actions">
+            <span class="count-badge" id="admin-count" aria-label="Personas en la cola">0</span>
+            <button id="sign-out" class="secondary-button" type="button">Cerrar sesión</button>
+          </div>
+        </div>
+        <p class="form-message" id="admin-message" role="alert" aria-live="polite"></p>
+        <div id="admin-list" class="queue-list" aria-live="polite"></div>
+        <div id="admin-empty" class="empty-state" hidden>
+          <span class="empty-icon" aria-hidden="true">☷</span>
+          <h3>La lista está vacía</h3>
+          <p>Los nuevos registros aparecerán aquí.</p>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        <a class="text-link" href="./">Volver a la página pública</a>
+        <span>El acceso completo requiere una cuenta autorizada.</span>
+      </footer>
+    </main>
+  </body>
+</html>

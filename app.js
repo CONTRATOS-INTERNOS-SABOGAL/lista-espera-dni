@@ -1,6 +1,4 @@
-const SUPABASE_URL = "https://txzmaxeqmgoqsyrmkemj.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_p9jqWRx8YzGJYl0ORsdiaQ_WRQlhLIV";
-const SUPABASE_TABLE = "waiting_list";
+const { supabaseUrl, supabaseKey, table } = window.LISTA_ESPERA_CONFIG;
 
 const form = document.querySelector("#entry-form");
 const dniInput = document.querySelector("#dni");
@@ -13,7 +11,7 @@ const emptyState = document.querySelector("#empty-state");
 
 let supabase = null;
 if (window.supabase) {
-  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
 } else {
   showMessage("No se pudo cargar la conexión con Supabase.");
 }
@@ -40,20 +38,10 @@ function createEntryElement(entry, index) {
   const name = document.createElement("p");
   name.className = "person-name";
   name.textContent = `${entry.first_name} ${entry.last_name}`;
+  details.append(name);
 
-  const dni = document.createElement("p");
-  dni.className = "person-dni";
-  dni.textContent = entry.dni;
-  details.append(name, dni);
-
-  const remove = document.createElement("button");
-  remove.className = "remove-button";
-  remove.type = "button";
-  remove.textContent = "Eliminar";
-  remove.setAttribute("aria-label", `Eliminar a ${entry.first_name} ${entry.last_name}`);
-  remove.addEventListener("click", () => removeEntry(entry.id));
-
-  row.append(position, details, remove);
+  row.classList.add("public-entry");
+  row.append(position, details);
   return row;
 }
 
@@ -63,23 +51,12 @@ function renderQueue() {
   emptyState.hidden = entries.length > 0;
 }
 
-async function removeEntry(id) {
-  const { error } = await supabase
-    .from(SUPABASE_TABLE)
-    .delete()
-    .eq("id", id);
-
-  if (error) {
-    showMessage("No se pudo eliminar el registro.");
-  }
-}
-
 async function loadEntries() {
   if (!supabase) return;
 
   const { data, error } = await supabase
-    .from(SUPABASE_TABLE)
-    .select("id,dni,first_name,last_name,created_at")
+    .from(table)
+    .select("id,first_name,last_name,created_at")
     .order("created_at", { ascending: true });
 
   if (error) {
@@ -123,14 +100,8 @@ form.addEventListener("submit", async (event) => {
     return;
   }
 
-  if (entries.some((entry) => entry.dni === dni)) {
-    showMessage("Ya existe un registro con ese DNI.");
-    dniInput.focus();
-    return;
-  }
-
   const { error } = await supabase
-    .from(SUPABASE_TABLE)
+    .from(table)
     .insert({
       dni,
       first_name: firstName,
@@ -138,7 +109,9 @@ form.addEventListener("submit", async (event) => {
     });
 
   if (error) {
-    showMessage(`No se pudo guardar: ${error.message}`);
+    showMessage(error.code === "23505"
+      ? "Ya existe un registro con ese DNI."
+      : `No se pudo guardar: ${error.message}`);
     console.error("Supabase insert error:", error);
     return;
   }
@@ -155,7 +128,7 @@ if (supabase) {
     .channel("lista-espera")
     .on(
       "postgres_changes",
-      { event: "*", schema: "public", table: SUPABASE_TABLE },
+      { event: "*", schema: "public", table },
       loadEntries,
     )
     .subscribe();
