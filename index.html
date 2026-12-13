@@ -4,17 +4,19 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#eaf7ff">
-    <meta name="description" content="Maqueta visual de registro y cola de atención EsSalud. No guarda ni envía datos.">
+    <meta name="description" content="Registra personas y consulta la cola de atención EsSalud.">
     <title>EsSalud · Cola de atención</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
-    <script src="app.js?v=mockup-2" defer></script>
+    <script src="config.js?v=fresh-table-1"></script>
+    <script src="supabase.js?v=fresh-table-1"></script>
+    <script src="app.js?v=fresh-table-1" defer></script>
   </head>
   <body>
     <div class="prototype-bar">
       <span class="prototype-dot" aria-hidden="true"></span>
-      <strong>MAQUETA VISUAL</strong>
-      <span>Datos de ejemplo · No ingreses información real</span>
+      <strong>LISTA DE ATENCIÓN</strong>
+      <span>Los datos se guardan en la lista compartida.</span>
     </div>
 
     <header class="site-header">
@@ -61,39 +63,29 @@
             <input id="last-name" name="lastName" type="text" maxlength="150" placeholder="Todos los apellidos" autocomplete="off" required>
 
             <p class="form-message" id="form-message" role="status" aria-live="polite">
-              Esta maqueta no guarda ni envía la información.
+              Cargando la cola compartida…
             </p>
-            <button class="primary-button" id="demo-submit" type="button">Probar registro <span aria-hidden="true">→</span></button>
+            <button class="primary-button" id="submit-entry" type="submit">Añadir a la cola <span aria-hidden="true">→</span></button>
           </form>
+          <div class="privacy-callout">
+            <span class="privacy-icon" aria-hidden="true">i</span>
+            <p><strong>Privacidad.</strong> El DNI solo lo puede consultar el administrador. La cola pública muestra nombres y apellidos de quienes esperan.</p>
+          </div>
         </section>
 
         <section class="panel queue-panel" aria-labelledby="queue-title">
           <div class="queue-topline">
             <div>
-              <p class="eyebrow">ORDEN DE LLEGADA</p>
+              <p class="eyebrow">ACTUALIZACIÓN EN VIVO</p>
               <h2 id="queue-title">Cola de atención</h2>
             </div>
-            <span class="live-pill"><span></span> DEMO</span>
+            <span class="live-pill"><span></span> EN VIVO</span>
           </div>
-          <p class="queue-countline"><strong>03</strong> personas en espera</p>
-          <div class="queue-list" id="queue-list" aria-label="Cola de atención de ejemplo">
-            <article class="queue-row">
-              <span class="queue-position">01</span>
-              <span class="queue-person"><strong>Registro de ejemplo 01</strong><small>En espera</small></span>
-              <span class="queue-status">En cola</span>
-            </article>
-            <article class="queue-row">
-              <span class="queue-position">02</span>
-              <span class="queue-person"><strong>Registro de ejemplo 02</strong><small>En espera</small></span>
-              <span class="queue-status">En cola</span>
-            </article>
-            <article class="queue-row">
-              <span class="queue-position">03</span>
-              <span class="queue-person"><strong>Registro de ejemplo 03</strong><small>En espera</small></span>
-              <span class="queue-status">En cola</span>
-            </article>
+          <p class="queue-countline"><strong id="queue-count">0</strong> personas en espera</p>
+          <div class="queue-list" id="queue-list" aria-label="Cola de atención" aria-live="polite">
           </div>
-          <p class="sample-note">Los nombres y turnos son ficticios y solo ilustran el diseño.</p>
+          <div class="table-empty" id="queue-empty">Cargando la cola…</div>
+          <p class="sample-note">El orden se actualiza al añadir o atender personas.</p>
         </section>
       </div>
     </main>
@@ -101,7 +93,7 @@
     <footer class="site-footer">
       <div class="container footer-content">
         <a class="footer-brand" href="./"><img src="essalud-logo.png" alt=""><span>EsSalud <small>Cola de atención</small></span></a>
-        <p>Prototipo visual · No se guardan ni comparten datos</p>
+        <p>Lista compartida entre dispositivos</p>
       </div>
     </footer>
   </body>
