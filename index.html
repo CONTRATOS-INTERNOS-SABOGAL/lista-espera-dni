@@ -4,17 +4,17 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#eaf7ff">
-    <meta name="description" content="Maqueta visual de una lista de espera de EsSalud. No guarda ni envía datos.">
-    <title>EsSalud · Lista de espera</title>
+    <meta name="description" content="Maqueta visual de registro y cola de atención EsSalud. No guarda ni envía datos.">
+    <title>EsSalud · Cola de atención</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
-    <script src="app.js?v=mockup-1" defer></script>
+    <script src="app.js?v=mockup-2" defer></script>
   </head>
   <body>
     <div class="prototype-bar">
       <span class="prototype-dot" aria-hidden="true"></span>
       <strong>MAQUETA VISUAL</strong>
-      <span>Demostración sin conexión: no ingreses datos reales.</span>
+      <span>Datos de ejemplo · No ingreses información real</span>
     </div>
 
     <header class="site-header">
@@ -22,47 +22,29 @@
         <a class="brand" href="./" aria-label="EsSalud, inicio">
           <img class="brand-logo" src="essalud-logo.png" alt="Logo de EsSalud">
           <span class="brand-divider" aria-hidden="true"></span>
-          <span class="brand-title">Lista de espera<small>Gestión de atención</small></span>
+          <span class="brand-title">Cola de atención</span>
         </a>
-        <nav class="main-nav" aria-label="Navegación principal">
-          <a class="nav-link" href="#como-funciona">Cómo funciona</a>
-          <a class="nav-button" href="admin.html">Vista de administración <span aria-hidden="true">↗</span></a>
-        </nav>
       </div>
     </header>
 
-    <main>
-      <section class="hero container">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> ATENCIÓN ORGANIZADA</p>
-          <h1>Tu bienestar,<br><span>en buenas manos.</span></h1>
-          <p class="hero-intro">Regístrate en la lista de espera y revisa cómo avanza la atención, en un solo lugar.</p>
-          <div class="hero-assurance">
-            <span class="assurance-icon" aria-hidden="true">✓</span>
-            <span>Una experiencia clara, cercana y ordenada.</span>
-          </div>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="art-orbit orbit-one"></div>
-          <div class="art-orbit orbit-two"></div>
-          <div class="art-cross"><span></span><i></i></div>
-          <div class="art-card art-card-top"><span class="art-check">✓</span><span>Atención<br>organizada</span></div>
-          <div class="art-card art-card-bottom"><span class="art-card-dot"></span><span>Tu turno<br>en seguimiento</span></div>
-        </div>
-      </section>
+    <main class="container public-main">
+      <header class="public-heading">
+        <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> ATENCIÓN ESSALUD</p>
+        <h1>Lista de espera</h1>
+        <p>Ingresa los datos y consulta la cola de atención.</p>
+      </header>
 
-      <section class="container content-grid" aria-label="Registro y cola de espera">
+      <div class="content-grid public-grid">
         <section class="panel registration-panel" aria-labelledby="registration-title">
           <div class="panel-heading">
             <div class="panel-heading-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
             </div>
             <div>
-              <p class="eyebrow">NUEVO REGISTRO</p>
-              <h2 id="registration-title">Únete a la lista</h2>
+              <p class="eyebrow">REGISTRO</p>
+              <h2 id="registration-title">Datos de la persona</h2>
             </div>
           </div>
-          <p class="panel-intro">Completa tus datos para mostrar el flujo de registro.</p>
 
           <form id="entry-form">
             <label for="dni">DNI</label>
@@ -72,43 +54,29 @@
             </div>
             <p class="field-help" id="dni-help">Escribe exactamente 8 números.</p>
 
-            <label for="first-name">Nombres</label>
-            <input id="first-name" name="firstName" type="text" maxlength="100" placeholder="Tus nombres" autocomplete="off" required>
+            <label for="first-name">Nombres completos</label>
+            <input id="first-name" name="firstName" type="text" maxlength="100" placeholder="Nombres" autocomplete="off" required>
 
-            <label for="last-name">Apellidos</label>
-            <input id="last-name" name="lastName" type="text" maxlength="150" placeholder="Tus apellidos" autocomplete="off" required>
+            <label for="last-name">Apellidos completos</label>
+            <input id="last-name" name="lastName" type="text" maxlength="150" placeholder="Todos los apellidos" autocomplete="off" required>
 
             <p class="form-message" id="form-message" role="status" aria-live="polite">
               Esta maqueta no guarda ni envía la información.
             </p>
             <button class="primary-button" id="demo-submit" type="button">Probar registro <span aria-hidden="true">→</span></button>
           </form>
-          <div class="privacy-callout">
-            <span class="privacy-icon" aria-hidden="true">i</span>
-            <p><strong>Prototipo visual.</strong> No ingreses información personal real. Los datos no se guardan ni se comparten.</p>
-          </div>
         </section>
 
         <section class="panel queue-panel" aria-labelledby="queue-title">
           <div class="queue-topline">
             <div>
-              <p class="eyebrow">ACTUALIZACIÓN DE EJEMPLO</p>
-              <h2 id="queue-title">Así se vería la cola</h2>
+              <p class="eyebrow">ORDEN DE LLEGADA</p>
+              <h2 id="queue-title">Cola de atención</h2>
             </div>
             <span class="live-pill"><span></span> DEMO</span>
           </div>
-          <div class="queue-summary">
-            <div>
-              <span class="summary-label">Personas en espera</span>
-              <strong class="summary-value">03</strong>
-            </div>
-            <div class="summary-divider"></div>
-            <div>
-              <span class="summary-label">Tiempo estimado</span>
-              <strong class="summary-value summary-time">~ 25 <small>min</small></strong>
-            </div>
-          </div>
-          <div class="queue-list" id="queue-list" aria-label="Personas de ejemplo en la cola">
+          <p class="queue-countline"><strong>03</strong> personas en espera</p>
+          <div class="queue-list" id="queue-list" aria-label="Cola de atención de ejemplo">
             <article class="queue-row">
               <span class="queue-position">01</span>
               <span class="queue-person"><strong>Registro de ejemplo 01</strong><small>En espera</small></span>
@@ -125,28 +93,15 @@
               <span class="queue-status">En cola</span>
             </article>
           </div>
-          <p class="sample-note"><span aria-hidden="true">✦</span> Nombres y cifras ilustrativos; no corresponden a pacientes.</p>
+          <p class="sample-note">Los nombres y turnos son ficticios y solo ilustran el diseño.</p>
         </section>
-      </section>
-
-      <section class="container how-section" id="como-funciona">
-        <div class="how-heading">
-          <p class="eyebrow">SENCILLO Y CLARO</p>
-          <h2>¿Cómo funciona?</h2>
-        </div>
-        <div class="steps-grid">
-          <article class="step-card"><span class="step-number">01</span><div><h3>Regístrate</h3><p>Completa tus datos de contacto en el formulario.</p></div></article>
-          <article class="step-card"><span class="step-number">02</span><div><h3>Revisa tu posición</h3><p>Consulta el avance de la lista de espera.</p></div></article>
-          <article class="step-card"><span class="step-number">03</span><div><h3>Recibe atención</h3><p>El equipo administrador actualiza los turnos.</p></div></article>
-        </div>
-      </section>
+      </div>
     </main>
 
     <footer class="site-footer">
       <div class="container footer-content">
-        <a class="footer-brand" href="./"><img src="essalud-logo.png" alt=""><span>EsSalud <small>Maqueta de lista de espera</small></span></a>
-        <p>Prototipo visual · Sin almacenamiento ni conexión a servicios externos</p>
-        <a class="footer-admin-link" href="admin.html">Vista de administración <span aria-hidden="true">→</span></a>
+        <a class="footer-brand" href="./"><img src="essalud-logo.png" alt=""><span>EsSalud <small>Cola de atención</small></span></a>
+        <p>Prototipo visual · No se guardan ni comparten datos</p>
       </div>
     </footer>
   </body>

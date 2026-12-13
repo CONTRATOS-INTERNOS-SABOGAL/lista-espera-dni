@@ -386,6 +386,34 @@ h3 {
   gap: 22px;
 }
 
+.public-main {
+  padding-block: 42px 54px;
+}
+
+.public-heading {
+  margin-bottom: 24px;
+}
+
+.public-heading .eyebrow {
+  margin-bottom: 9px;
+}
+
+.public-heading h1 {
+  margin: 0 0 8px;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  letter-spacing: -.05em;
+}
+
+.public-heading > p:last-child {
+  margin: 0;
+  color: var(--muted);
+  font-size: .88rem;
+}
+
+.public-grid {
+  padding-bottom: 5px;
+}
+
 .panel,
 .admin-table-card,
 .stat-card {
@@ -639,6 +667,18 @@ form > input {
   border: 1px solid #dceff8;
   border-radius: 12px;
   background: linear-gradient(110deg, #f0faff, #f8fcff);
+}
+
+.queue-countline {
+  margin: 18px 0 8px;
+  color: var(--muted);
+  font-size: .73rem;
+}
+
+.queue-countline strong {
+  margin-right: 4px;
+  color: var(--blue-800);
+  font-size: .95rem;
 }
 
 .queue-summary > div:not(.summary-divider) {
@@ -1319,6 +1359,14 @@ th:first-child {
   .content-grid {
     grid-template-columns: 1fr;
     gap: 15px;
+  }
+
+  .public-main {
+    padding-block: 31px 38px;
+  }
+
+  .public-heading {
+    margin-bottom: 19px;
   }
 
   .registration-panel,
