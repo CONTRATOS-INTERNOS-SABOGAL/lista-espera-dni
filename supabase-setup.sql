@@ -50,15 +50,16 @@ grant update (status, attended_at)
 grant execute on function public.is_essalud_waiting_list_admin() to authenticated;
 
 drop policy if exists "Public can view waiting names" on public.essalud_waiting_list;
+drop policy if exists "Public can view registered statuses" on public.essalud_waiting_list;
 drop policy if exists "Public can add waiting entries" on public.essalud_waiting_list;
 drop policy if exists "Authorized admins can view all entries" on public.essalud_waiting_list;
 drop policy if exists "Authorized admins can update entries" on public.essalud_waiting_list;
 drop policy if exists "Authorized admins can delete entries" on public.essalud_waiting_list;
 
-create policy "Public can view waiting names"
+create policy "Public can view registered statuses"
 on public.essalud_waiting_list
 for select to anon
-using (status = 'waiting');
+using (true);
 
 create policy "Public can add waiting entries"
 on public.essalud_waiting_list

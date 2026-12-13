@@ -776,6 +776,21 @@ form > input {
   font-weight: 700;
 }
 
+.queue-status.attended {
+  background: #e7f8f2;
+  color: #17775f;
+}
+
+.queue-status.completed {
+  background: #eaf7ff;
+  color: #176f96;
+}
+
+.queue-status.observed {
+  background: #fff5e6;
+  color: #95601a;
+}
+
 .sample-note {
   margin: 13px 0 0;
   color: #7c919e;

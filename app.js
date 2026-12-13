@@ -9,6 +9,12 @@ const queueList = document.querySelector("#queue-list");
 const queueCount = document.querySelector("#queue-count");
 const queueEmpty = document.querySelector("#queue-empty");
 const supabaseClient = window.supabase?.createClient(config.supabaseUrl, config.supabaseKey);
+const statusLabels = {
+  waiting: "En espera",
+  attended: "Atendido",
+  completed: "Completado",
+  observed: "Observado",
+};
 let entries = [];
 
 function showMessage(text, success = false) {
@@ -30,17 +36,18 @@ function renderQueue() {
     const name = document.createElement("strong");
     name.textContent = `${entry.first_name} ${entry.last_name}`;
     const state = document.createElement("small");
-    state.textContent = "En espera";
+    const statusLabel = statusLabels[entry.status] || "Estado no disponible";
+    state.textContent = `Estado: ${statusLabel}`;
     person.append(name, state);
 
     const badge = document.createElement("span");
-    badge.className = "queue-status";
-    badge.textContent = "En cola";
+    badge.className = `queue-status ${entry.status}`;
+    badge.textContent = statusLabel;
 
     row.append(position, person, badge);
     return row;
   }));
-  queueCount.textContent = String(entries.length).padStart(2, "0");
+  queueCount.textContent = String(entries.filter((entry) => entry.status === "waiting").length).padStart(2, "0");
   queueEmpty.hidden = entries.length > 0;
   if (!entries.length && !queueEmpty.textContent.trim()) {
     queueEmpty.textContent = "No hay personas en espera.";
@@ -53,8 +60,7 @@ async function loadQueue() {
   try {
     ({ data, error } = await supabaseClient
       .from(config.table)
-      .select("first_name,last_name,created_at")
-      .eq("status", "waiting")
+      .select("first_name,last_name,created_at,status")
       .order("created_at", { ascending: true }));
   } catch (requestError) {
     entries = [];

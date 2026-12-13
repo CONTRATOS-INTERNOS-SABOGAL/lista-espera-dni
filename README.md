@@ -6,7 +6,7 @@ Aplicación con una página pública para registrar personas y consultar la cola
 
 En Supabase abre **SQL Editor → New query**. Copia y ejecuta el contenido completo del archivo [`supabase-setup.sql`](supabase-setup.sql).
 
-La página pública guarda los registros en esta tabla nueva y consulta solo nombres y apellidos de quienes siguen esperando. El DNI solo se puede leer con una sesión autenticada que también esté autorizada como administrador. La cola pública se actualiza cada 15 segundos para no transmitir el DNI en eventos de tiempo real.
+La página pública guarda los registros en esta tabla nueva y muestra nombres, apellidos y estado de todos los registros. El DNI solo se puede leer con una sesión autenticada que también esté autorizada como administrador. La cola pública se actualiza cada 15 segundos para no transmitir el DNI en eventos de tiempo real.
 
 En el panel de administración se puede cambiar cada registro entre **En espera**, **Atendido**, **Completado** y **Observado**, y filtrar la lista por cualquiera de esos estados. Si la tabla ya existía, vuelve a ejecutar el archivo SQL completo para actualizar la restricción de estados.
 
