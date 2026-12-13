@@ -3,10 +3,16 @@ create table if not exists public.essalud_waiting_list (
   dni text not null unique check (dni ~ '^[0-9]{8}$'),
   first_name text not null,
   last_name text not null,
-  status text not null default 'waiting' check (status in ('waiting', 'attended')),
+  status text not null default 'waiting',
   created_at timestamptz not null default now(),
   attended_at timestamptz
 );
+
+alter table public.essalud_waiting_list
+  drop constraint if exists essalud_waiting_list_status_check;
+alter table public.essalud_waiting_list
+  add constraint essalud_waiting_list_status_check
+  check (status in ('waiting', 'attended', 'completed', 'observed'));
 
 create table if not exists public.essalud_waiting_list_admins (
   user_id uuid primary key references auth.users(id) on delete cascade

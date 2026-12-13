@@ -1250,6 +1250,24 @@ th:first-child {
   background: #25a986;
 }
 
+.status-tag.completed {
+  background: #eaf7ff;
+  color: #176f96;
+}
+
+.status-tag.completed > span {
+  background: #35a8d1;
+}
+
+.status-tag.observed {
+  background: #fff5e6;
+  color: #95601a;
+}
+
+.status-tag.observed > span {
+  background: #e2a13c;
+}
+
 .table-action {
   padding: 6px 8px;
   border: 1px solid #d4eaf5;
@@ -1259,6 +1277,11 @@ th:first-child {
   cursor: pointer;
   font-size: .62rem;
   font-weight: 700;
+}
+
+.status-select {
+  max-width: 110px;
+  margin-right: 4px;
 }
 
 .table-action:hover {

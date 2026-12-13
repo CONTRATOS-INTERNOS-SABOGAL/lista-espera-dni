@@ -16,6 +16,12 @@ const emptyMessage = document.querySelector("#table-empty");
 const connectionStatus = document.querySelector("#admin-connection");
 const signOutButton = document.querySelector("#sign-out");
 const supabaseClient = window.supabase?.createClient(config.supabaseUrl, config.supabaseKey);
+const statuses = [
+  { value: "waiting", label: "En espera" },
+  { value: "attended", label: "Atendido" },
+  { value: "completed", label: "Completado" },
+  { value: "observed", label: "Observado" },
+];
 let entries = [];
 let adminChannel;
 
@@ -86,19 +92,26 @@ function renderEntries() {
 
     const statusCell = document.createElement("td");
     const status = document.createElement("span");
-    status.className = `status-tag ${entry.status === "attended" ? "attended" : ""}`;
+    status.className = `status-tag ${entry.status}`;
     const statusDot = document.createElement("span");
-    status.append(statusDot, document.createTextNode(entry.status === "attended" ? "Atendido" : "En espera"));
+    const statusLabel = statuses.find((item) => item.value === entry.status)?.label || entry.status;
+    status.append(statusDot, document.createTextNode(statusLabel));
     statusCell.append(status);
 
     const actionCell = document.createElement("td");
-    const action = document.createElement("button");
-    action.type = "button";
-    action.className = "table-action";
-    action.dataset.id = entry.id;
-    action.dataset.action = entry.status === "attended" ? "reopen" : "attend";
-    action.textContent = entry.status === "attended" ? "Reabrir" : "Atendido";
-    actionCell.append(action);
+    const statusSelect = document.createElement("select");
+    statusSelect.className = "table-action status-select";
+    statusSelect.dataset.id = entry.id;
+    statusSelect.dataset.action = "status";
+    statusSelect.setAttribute("aria-label", `Cambiar estado de ${entry.first_name} ${entry.last_name}`);
+    for (const item of statuses) {
+      const option = document.createElement("option");
+      option.value = item.value;
+      option.textContent = item.label;
+      statusSelect.append(option);
+    }
+    statusSelect.value = entry.status;
+    actionCell.append(statusSelect);
 
     const deleteAction = document.createElement("button");
     deleteAction.type = "button";
@@ -238,13 +251,13 @@ statusFilter.addEventListener("change", renderEntries);
 
 adminRows.addEventListener("click", (event) => {
   const button = event.target.closest("[data-action]");
-  if (!button) return;
-  if (button.dataset.action === "delete") {
-    deleteEntry(button.dataset.id);
-    return;
-  }
-  const nextStatus = button.dataset.action === "attend" ? "attended" : "waiting";
-  updateStatus(button.dataset.id, nextStatus);
+  if (button?.dataset.action !== "delete") return;
+  deleteEntry(button.dataset.id);
+});
+
+adminRows.addEventListener("change", (event) => {
+  const select = event.target.closest('[data-action="status"]');
+  if (select) updateStatus(select.dataset.id, select.value);
 });
 
 signOutButton.addEventListener("click", async () => {

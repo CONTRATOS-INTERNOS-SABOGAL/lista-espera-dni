@@ -7,10 +7,10 @@
     <meta name="description" content="Panel privado de administración de la cola EsSalud.">
     <title>EsSalud · Administración de la cola</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=statuses-1">
     <script src="config.js?v=fresh-table-1"></script>
     <script src="supabase.js?v=fresh-table-1"></script>
-    <script src="admin.js?v=fresh-table-1" defer></script>
+    <script src="admin.js?v=statuses-1" defer></script>
   </head>
   <body class="admin-page">
     <div class="prototype-bar">
@@ -81,6 +81,8 @@
                 <option value="all">Todos los estados</option>
                 <option value="waiting">En espera</option>
                 <option value="attended">Atendido</option>
+                <option value="completed">Completado</option>
+                <option value="observed">Observado</option>
               </select>
             </div>
           </div>
