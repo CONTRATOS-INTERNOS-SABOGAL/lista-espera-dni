@@ -44,6 +44,7 @@ grant select (first_name, last_name, created_at, status)
   on public.essalud_waiting_list to anon;
 grant insert (dni, first_name, last_name)
   on public.essalud_waiting_list to anon;
+grant insert on public.essalud_waiting_list to authenticated;
 grant select, delete on public.essalud_waiting_list to authenticated;
 grant update (status, attended_at)
   on public.essalud_waiting_list to authenticated;
@@ -52,6 +53,7 @@ grant execute on function public.is_essalud_waiting_list_admin() to authenticate
 drop policy if exists "Public can view waiting names" on public.essalud_waiting_list;
 drop policy if exists "Public can view registered statuses" on public.essalud_waiting_list;
 drop policy if exists "Public can add waiting entries" on public.essalud_waiting_list;
+drop policy if exists "Authorized admins can add waiting entries" on public.essalud_waiting_list;
 drop policy if exists "Authorized admins can view all entries" on public.essalud_waiting_list;
 drop policy if exists "Authorized admins can update entries" on public.essalud_waiting_list;
 drop policy if exists "Authorized admins can delete entries" on public.essalud_waiting_list;
@@ -65,6 +67,14 @@ create policy "Public can add waiting entries"
 on public.essalud_waiting_list
 for insert to anon
 with check (status = 'waiting');
+
+create policy "Authorized admins can add waiting entries"
+on public.essalud_waiting_list
+for insert to authenticated
+with check (
+  (select public.is_essalud_waiting_list_admin())
+  and status = 'waiting'
+);
 
 create policy "Authorized admins can view all entries"
 on public.essalud_waiting_list
